@@ -1,1 +1,1 @@
-![CI](https://github.com/<your-user>/gh-actions-capstone/actions/workflows/ci.yml/badge.svg?branch=main)
+![CI](https://github.com/ggjena1/27DEC_CI/blob/main/.github/workflows/ci.yaml/badge.svg?branch=main)

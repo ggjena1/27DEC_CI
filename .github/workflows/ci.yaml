@@ -1,0 +1,73 @@
+name: CI
+run-name: CI on ${{ github.ref_name }} by ${{ github.actor }}
+
+on:
+  pull_request:
+
+
+jobs:
+  lint:
+    name: Lint ruff
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v5
+      
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with: 
+            python-version: "3.12"
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Run Ruff
+        run: ruff check --output-format=github .
+
+  test:
+    name: Unit test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v5
+      - name: Set up python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12" 
+      - name: install dependencies 
+        run: python -m pip install -r requirements.txt
+
+      - name: run pytest
+        run: |
+          set -o pipefail
+          python -m pytest -v | tee test-output.txt
+      - name: Write the summary
+        if: ${{ !cancelled() }}
+        run: |
+          {
+            echo "## Test results"
+            echo '```text'
+            tail -n 15 test-output.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  build: 
+    name: Build and run
+    needs: [lint, test]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v5
+        
+      - name: Set up python
+        uses: actions/setup-python@v6
+        with: 
+          python-version: "3.12"
+      
+      - name: Run the app
+        run: python app.py
